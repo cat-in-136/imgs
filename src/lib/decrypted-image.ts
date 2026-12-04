@@ -33,8 +33,9 @@ export class DecryptedImage {
       // https://drafts.csswg.org/css-images-3/#the-image-orientation
       // https://drafts.csswg.org/css-images-4/#image-notation
     } else {
-      if (this.tags?.['Orientation'] !== 1) {
-        const rotated = await rotate(this.originalImageUrl, this.tags);
+      const tags = this.tags;
+      if (tags && tags['Orientation'] && tags['Orientation'] !== 1) {
+        const rotated = await rotate(this.originalImageUrl, tags);
         this.url = rotated;
       } else {
         // canvas.toBlob() (this.rotate())は重い処理なので不要な場合（Orientation=1）は行わない
@@ -50,7 +51,7 @@ export class DecryptedImage {
     const exposureTime = this.tags?.['ExposureTime'];
     if (exposureTime == null) {
       return null;
-    } else if (exposureTime.denominator == 1) { // 1秒以上のとき
+    } else if (exposureTime.denominator == 1) {
       return exposureTime.numerator.toString();
     } else {
       return `${exposureTime.numerator}/${exposureTime.denominator}`
